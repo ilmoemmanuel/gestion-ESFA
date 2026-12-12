@@ -1,0 +1,8 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Connexion</title>
+<style>:root{--bg:#f6f5f1;--sf:#fff;--tx:#1d2330;--ln:#dcd9d0;--ac:#1f4e79}@media(prefers-color-scheme:dark){:root{--bg:#14171d;--sf:#1d222b;--tx:#e8eaee;--ln:#323a47;--ac:#7fb2e5}}
+body{margin:0;min-height:100vh;display:grid;place-items:center;background:var(--bg);color:var(--tx);font:15px system-ui,sans-serif}
+form{background:var(--sf);border:1px solid var(--ln);border-radius:6px;padding:24px;width:min(340px,92vw);display:grid;gap:12px}h1{font-size:20px;margin:0}
+input,button{padding:9px;border:1px solid var(--ln);border-radius:4px;font-size:15px;background:var(--bg);color:var(--tx)}button{background:var(--ac);color:var(--bg);border-color:var(--ac);cursor:pointer}#e{color:#b3261e;min-height:1.2em;margin:0}</style></head>
+<body><form id="f"><h1>Gestion scolaire</h1><input id="u" placeholder="Identifiant" autocomplete="username" required><input id="p" type="password" placeholder="Mot de passe" autocomplete="current-password" required><p id="e"></p><button>Se connecter</button></form>
+<script>f.onsubmit=async ev=>{ev.preventDefault();const r=await fetch('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:u.value,password:p.value})});
+if(r.ok)location.replace('/');else e.textContent=(await r.json().catch(()=>({}))).error||'Erreur de connexion'}</script></body></html>

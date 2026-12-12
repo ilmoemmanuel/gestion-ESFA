@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Gestion scolaire</title>
+<style>
+:root{--bg:#f6f5f1;--sf:#fff;--tx:#1d2330;--mu:#667085;--ln:#dcd9d0;--ac:#1f4e79;--ok:#1b7a43;--ko:#b3261e;--okb:#e3f3e9;--kob:#fbe6e4;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#14171d;--sf:#1d222b;--tx:#e8eaee;--mu:#9aa3b2;--ln:#323a47;--ac:#7fb2e5;--ok:#6fd199;--ko:#ff8a80;--okb:#173324;--kob:#3a1c1a}}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 Georgia,'Times New Roman',serif}
+h1,h2,h3,button,input,select,th,nav a,.mu{font-family:system-ui,-apple-system,'Segoe UI',sans-serif}
+header{background:var(--ac);color:#fff;padding:12px 16px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+header h1{font-size:18px;margin:0}header select{max-width:200px}
+nav{display:flex;flex-wrap:wrap;gap:2px;background:var(--sf);border-bottom:1px solid var(--ln);padding:0 8px}
+nav a{padding:10px 12px;cursor:pointer;font-size:14px;color:var(--mu);border-bottom:3px solid transparent}
+nav a.on{color:var(--ac);border-color:var(--ac);font-weight:600}
+main{padding:16px;max-width:1200px;margin:auto}
+.card{background:var(--sf);border:1px solid var(--ln);border-radius:6px;padding:14px;margin-bottom:14px}
+.w{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border:1px solid var(--ln);padding:5px 7px;text-align:left}th{background:var(--bg);font-size:13px}
+input,select{padding:6px 8px;border:1px solid var(--ln);border-radius:4px;background:var(--sf);color:var(--tx);font-size:14px;max-width:100%}
+td input{width:100%;min-width:60px}td input.n{min-width:56px;width:70px}
+button{padding:7px 12px;border:1px solid var(--ac);background:var(--ac);color:#fff;border-radius:4px;cursor:pointer;font-size:14px}
+button.s{background:transparent;color:var(--ac)}button.d{background:transparent;color:var(--ko);border-color:var(--ko)}
+button:disabled,input:disabled{opacity:.5;cursor:not-allowed}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+.ad{background:var(--okb);color:var(--ok);font-weight:700}.ma{background:var(--kob);color:var(--ko);font-weight:700}
+.mu{color:var(--mu);font-size:13px}.tag{padding:2px 8px;border-radius:10px;font-size:12px;border:1px solid var(--ln)}
+#pr{display:none}
+@media print{body>*:not(#pr){display:none!important}#pr{display:block;color:#000;background:#fff}
+#pr th,#pr td{border:1px solid #000;color:#000}#pr .ad,#pr .ma{background:none;color:#000}#pr .ma{text-decoration:underline}.pg{page-break-after:always}thead{display:table-header-group}}
+</style></head><body>
+<header><h1 id="sn"></h1><div class="row" style="margin:0"><span class="mu" style="color:#dbe6f2">Année :</span><select id="ys" onchange="S.y=this.value;R()"></select></div></header>
+<nav id="nv"></nav><main id="app"></main><div id="pr"></div><style id="pg"></style>
+<script>
+const K='ecole_v1',$=s=>document.querySelector(s),uid=()=>Math.random().toString(36).slice(2,9);
+const esc=v=>String(v??'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
+const r2=x=>(Math.round(x*100)/100).toFixed(2).replace('.',',');
+let db=null,ME=null;{const x=new XMLHttpRequest();x.open('GET','/api/bootstrap',false);x.send();if(x.status==401){location.replace('/login.html');throw 0}db=JSON.parse(x.responseText);ME=db.me}
+function seed(){const y=uid(),d={school:'Établissement scolaire',years:[{id:y,name:'2025-2026',status:'active'}],classes:[],subjects:[],students:[],enr:[],notes:{}};
+const defs=[['6e',1,0,[['Maths',4,20],['Français',4,20],['Histoire',2,10],['Dessin',1,5]]],['5e',2,0,[['Maths',3,10],['Français',3,20],['Sciences',2,10],['Anglais',2,10]]],['4e',3,1,[['Maths',4,20],['Français',3,20],['Physique',2,10],['Anglais',2,10]]]];
+const nm=['Jean Paul','Marie Claire','Pierre Louis','Sophie Joseph','Marc Antoine','Anne Charles','Luc Michel','Rose Pierre','Paul Jean'];let k=0;
+defs.forEach(([n,o,t,ms])=>{const c={id:uid(),yearId:y,name:n,order:o,terminal:!!t};d.classes.push(c);const ss=ms.map(m=>{const s={id:uid(),classId:c.id,name:m[0],coef:m[1],max:m[2]};d.subjects.push(s);return s});
+for(let i=0;i<3;i++){const [pr,no]=nm[k].split(' '),st={id:uid(),matricule:'M'+(100+k),nom:no.toUpperCase(),prenom:pr,sexe:k%2?'F':'M',naissance:'',parent:'',contact:''};d.students.push(st);
+const e={id:uid(),studentId:st.id,classId:c.id,yearId:y,decision:''};d.enr.push(e);const lvl=[.8,.55,.3][i]+(k%3)*.03;
+ss.forEach(s=>[1,2,3,4].forEach(t=>d.notes[e.id+'|'+s.id+'|'+t]=Math.round(Math.min(1,Math.max(0,lvl+((t*7+k*3)%5-2)*.04))*s.max*2)/2));k++}});return d}
+const save=()=>{};
+const act=()=>db.years.find(y=>y.status=='active');
+const S={v:ME.role=='admin'?'annees':'notes',bt:1,y:(act()||db.years[0]||{}).id||'',c:'',t:1,s:''};
+const yr=()=>db.years.find(y=>y.id==S.y)||{status:'archived',name:'—'},arch=()=>yr().status!='active',ro=()=>yr().status!='active'||ME.role!='admin',dis=()=>ro()?'disabled':'';
+const cls=()=>db.classes.filter(c=>c.yearId==S.y).sort((a,b)=>a.order-b.order);
+const subs=c=>db.subjects.filter(s=>s.classId==c);
+const stu=id=>db.students.find(s=>s.id==id),cname=id=>(db.classes.find(c=>c.id==id)||{}).name;
+const ens=c=>db.enr.filter(e=>e.classId==c).sort((a,b)=>stu(a.studentId).nom.localeCompare(stu(b.studentId).nom));
+const note=(e,s,t)=>{const v=db.notes[e+'|'+s+'|'+t];return v===undefined||v===''?null:Number(v)};
+function calc(en){const ss=subs(en.classId);let tot=0,w=0,cw=0,res=[],tm=[];
+ss.forEach(s=>{const a=[1,2,3,4].reduce((x,t)=>x+(note(en.id,s.id,t)??0),0)/4;res.push(a);tot+=a;w+=a/s.max*10*s.coef;cw+=s.coef});
+[1,2,3,4].forEach(t=>{let a=0,b=0;ss.forEach(s=>{const n=note(en.id,s.id,t);if(n!==null){a+=n/s.max*10*s.coef;b+=s.coef}});tm.push(b?a/b:null)});
+const moy=cw?w/cw:0;return{ss,res,tot,moy,tm,dec:moy>=5?'Admis':'Maintenu',max:ss.reduce((a,s)=>a+s.max,0)}}
+function U(t,id,f,v){const o=db[t].find(x=>x.id==id);o[f]=['coef','max','order'].includes(f)?Number(v)||0:v;save();R()}
+const opts=(a,sel,fn)=>a.map(x=>`<option value="${x.id}" ${x.id==sel?'selected':''}>${esc(fn(x))}</option>`).join('');
+const cSel=()=>{if(!cls().find(c=>c.id==S.c))S.c=(cls()[0]||{}).id||'';return `<select onchange="S.c=this.value;R()">${opts(cls(),S.c,c=>c.name)}</select>`};
+const V={};
+V.annees=()=>`
+<div class="card"><h3>Années scolaires</h3><div class="row"><input id="na" placeholder="ex. 2026-2027"><button onclick="addY()">Ajouter l'année</button></div>
+<table><tr><th>Année</th><th>Statut</th><th>Classes</th><th>Élèves</th></tr>${db.years.map(y=>`<tr><td>${esc(y.name)}</td><td>${y.status=='active'?'Active':'Archivée (lecture seule)'}</td><td>${db.classes.filter(c=>c.yearId==y.id).length}</td><td>${db.enr.filter(e=>e.yearId==y.id).length}</td></tr>`).join('')}</table>
+<p class="mu">Pour consulter une année, choisissez-la en haut de la page.</p></div>`;
+function addY(){const n=$('#na').value.trim();if(!n)return alert("Saisissez le nom de l'année.");db.years.push({id:uid(),name:n,status:act()?'archived':'active'});save();R()}
+V.classes=()=>`<div class="card"><h3>Classes — ${esc(yr().name)}</h3>${ro()?'<p class="mu">Année archivée : lecture seule.</p>':`<div class="row"><input id="cn" placeholder="Nom (ex. 6e)"><input id="co" type="number" placeholder="Ordre" class="n" style="width:90px"><label><input id="ct" type="checkbox"> Classe terminale</label><button onclick="addC()">Ajouter la classe</button></div>`}
+<p class="mu">L'ordre définit la classe supérieure (1 → 2 → 3…).</p><div class="w"><table><tr><th>Nom</th><th>Ordre</th><th>Terminale</th><th>Élèves</th><th></th></tr>${cls().map(c=>`<tr><td><input ${dis()} value="${esc(c.name)}" onchange="U('classes','${c.id}','name',this.value)"></td><td><input ${dis()} class="n" type="number" value="${c.order}" onchange="U('classes','${c.id}','order',this.value)"></td><td><input ${dis()} type="checkbox" ${c.terminal?'checked':''} onchange="U('classes','${c.id}','terminal',this.checked)"></td><td>${ens(c.id).length}</td><td><button class="d" ${dis()} onclick="delC('${c.id}')">Supprimer</button></td></tr>`).join('')}</table></div></div>`;
+function addC(){const n=$('#cn').value.trim();if(!n)return alert('Nom requis.');db.classes.push({id:uid(),yearId:S.y,name:n,order:Number($('#co').value)||cls().length+1,terminal:$('#ct').checked});save();R()}
+function delC(id){if(ens(id).length)return alert('Cette classe contient des élèves.');if(!confirm('Supprimer cette classe ?'))return;db.classes=db.classes.filter(c=>c.id!=id);db.subjects=db.subjects.filter(s=>s.classId!=id);save();R()}
+V.matieres=()=>{const c=cSel();return `<div class="card"><h3>Matières, coefficients et barèmes</h3><div class="row">${c}${S.c&&!ro()?`<button onclick="addS()">Ajouter une matière</button><select id="cp"><option value="">Copier depuis…</option>${opts(cls().filter(x=>x.id!=S.c),'',x=>x.name)}</select><button class="s" onclick="cpS()">Copier</button>`:''}</div>
+<div class="w"><table><tr><th>Matière</th><th>Coefficient</th><th>Barème (note max)</th><th></th></tr>${subs(S.c).map(s=>`<tr><td><input ${dis()} value="${esc(s.name)}" onchange="U('subjects','${s.id}','name',this.value)"></td><td><input ${dis()} class="n" type="number" min="0" step="0.5" value="${s.coef}" onchange="U('subjects','${s.id}','coef',this.value)"></td><td><input ${dis()} class="n" type="number" min="1" value="${s.max}" onchange="U('subjects','${s.id}','max',this.value)"></td><td><button class="d" ${dis()} onclick="delS('${s.id}')">Supprimer</button></td></tr>`).join('')}</table></div></div>`};
+function addS(){db.subjects.push({id:uid(),classId:S.c,name:'Nouvelle matière',coef:1,max:10});save();R()}
+function delS(id){if(!confirm('Supprimer la matière et ses notes ?'))return;db.subjects=db.subjects.filter(s=>s.id!=id);save();R()}
+function cpS(){const f=$('#cp').value;if(!f)return;subs(f).forEach(s=>db.subjects.push({...s,id:uid(),classId:S.c}));save();R()}
+V.eleves=()=>`<div class="card"><h3>Élèves — ${esc(yr().name)}</h3>${ro()?'':`<div class="row"><input id="em" placeholder="Matricule"><input id="en" placeholder="Nom"><input id="ep" placeholder="Prénom"><select id="es"><option>M</option><option>F</option></select><input id="ed" type="date" title="Date de naissance"><input id="et" placeholder="Parent / tuteur"><input id="ec" placeholder="Contact"><select id="ek">${opts(cls(),'',c=>c.name)}</select><button onclick="addE()">Ajouter l'élève</button></div>`}
+<div class="row"><input placeholder="Rechercher (nom, matricule)" oninput="S.q=this.value;R()" value="${esc(S.q||'')}" id="q"></div>
+<div class="w"><table><tr><th>Matricule</th><th>Nom</th><th>Prénom</th><th>Sexe</th><th>Naissance</th><th>Parent</th><th>Contact</th><th>Classe</th></tr>${db.enr.filter(e=>e.yearId==S.y).filter(e=>{const s=stu(e.studentId),q=(S.q||'').toLowerCase();return !q||(s.nom+' '+s.prenom+' '+s.matricule).toLowerCase().includes(q)}).map(e=>{const s=stu(e.studentId),f=(k,t='')=>`<td><input ${dis()} ${t} value="${esc(s[k])}" onchange="U('students','${s.id}','${k}',this.value)"></td>`;return `<tr>${f('matricule')}${f('nom')}${f('prenom')}<td><select ${dis()} onchange="U('students','${s.id}','sexe',this.value)"><option ${s.sexe=='M'?'selected':''}>M</option><option ${s.sexe=='F'?'selected':''}>F</option></select></td>${f('naissance','type=date')}${f('parent')}${f('contact')}<td><select ${dis()} onchange="U('enr','${e.id}','classId',this.value)">${opts(cls(),e.classId,c=>c.name)}</select></td></tr>`}).join('')}</table></div>
+<p class="mu">Historique : l'ancien parcours d'un élève se consulte en changeant d'année.</p></div>`;
+function addE(){const n=$('#en').value.trim(),c=$('#ek').value;if(!n||!c)return alert('Nom et classe requis.');const s={id:uid(),matricule:$('#em').value,nom:n.toUpperCase(),prenom:$('#ep').value,sexe:$('#es').value,naissance:$('#ed').value,parent:$('#et').value,contact:$('#ec').value};db.students.push(s);db.enr.push({id:uid(),studentId:s.id,classId:c,yearId:S.y,decision:''});save();R()}
+V.notes=()=>{const ss=subs(S.c);if(!ss.find(s=>s.id==S.s))S.s=(ss[0]||{}).id||'';const sb=ss.find(s=>s.id==S.s);return `<div class="card"><h3>Saisie des notes</h3><div class="row">${cSel()}<select onchange="S.t=this.value;R()">${[1,2,3,4].map(t=>`<option value="${t}" ${t==S.t?'selected':''}>Trimestre ${t}</option>`).join('')}</select><select onchange="S.s=this.value;R()">${opts(ss,S.s,s=>`${s.name} (/${s.max})`)}</select></div>
+${sb?`<table><tr><th>Élève</th><th>Note /${sb.max}</th></tr>${ens(S.c).map(e=>{const s=stu(e.studentId),v=db.notes[e.id+'|'+sb.id+'|'+S.t];return `<tr><td>${esc(s.nom+' '+s.prenom)}</td><td><input ${arch()?'disabled':''} class="n" type="number" step="0.25" min="0" max="${sb.max}" value="${v??''}" onchange="setN('${e.id}','${sb.id}',this)"></td></tr>`}).join('')}</table><p class="mu">Une case vide n'est pas comptée (≠ 0).</p>`:'<p class="mu">Ajoutez d\'abord des matières à cette classe.</p>'}</div>`};
+function setN(e,s,el){const m=db.subjects.find(x=>x.id==s).max;let v=el.value;if(v!==''&&(Number(v)<0||Number(v)>m)){alert(`La note doit être comprise entre 0 et ${m}.`);el.value=db.notes[e+'|'+s+'|'+S.t]??'';return}
+if(v==='')delete db.notes[e+'|'+s+'|'+S.t];else db.notes[e+'|'+s+'|'+S.t]=Number(v);save()}
+function dtable(c,w){const rows=ens(c).map(e=>({e,s:stu(e.studentId),k:calc(e)})),ss=subs(c);const ad=rows.filter(r=>r.k.dec=='Admis').length,mo=rows.length?rows.reduce((a,r)=>a+r.k.moy,0)/rows.length:0;
+return `<table><thead><tr><th>Nom</th><th>Prénom</th>${ss.map(s=>`<th>${esc(s.name)}<br><small>coef ${s.coef} – /${s.max}</small></th>`).join('')}<th>Total</th><th>Moyenne /10</th><th>Décision</th>${w?'<th></th>':''}</tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(r.s.nom)}</td><td>${esc(r.s.prenom)}</td>${r.k.res.map(x=>`<td>${x===null?'—':r2(x)}</td>`).join('')}<td>${r2(r.k.tot)} sur ${fm(r.k.max)}</td><td>${r2(r.k.moy)}</td><td class="${r.k.dec=='Admis'?'ad':'ma'}">${r.k.dec}</td>${w?`<td><button class="s" onclick="pr(bul(db.enr.find(x=>x.id=='${r.e.id}')),'portrait')">Imprimer la fiche</button></td>`:''}</tr>`).join('')}</tbody></table><p>Effectif : ${rows.length} — Admis : ${ad} — Maintenus : ${rows.length-ad} — Taux de réussite : ${rows.length?r2(ad/rows.length*100):'0,00'} % — Moyenne de la classe : ${r2(mo)}/10</p>`}
+V.decision=()=>`<div class="card"><h3>Décision de fin d'année — bulletin annuel</h3><div class="row">${cSel()}<button onclick="pr(dtable(S.c),'landscape',true)">Imprimer le tableau</button></div>
+<p class="mu">Note annuelle d'une matière = (T1 + T2 + T3 + T4) ÷ 4 (un trimestre sans note compte pour 0). Total = somme des notes annuelles des matières, sur la somme des barèmes. Moyenne = notes annuelles ramenées sur 10 et pondérées par les coefficients.${missN(S.c)?` <b>${missN(S.c)} note(s) manquante(s) dans cette classe, comptée(s) pour 0.</b>`:''}</p><div class="w">${dtable(S.c,1)}</div></div>`;
+const sn=(e,m)=>[1,2,3,4].reduce((a,t)=>a+(note(e.id,m.id,t)??0),0);
+function bul(e){const s=stu(e.studentId),k=calc(e),c=db.classes.find(x=>x.id==e.classId);
+return `<div class="pg">${hdr()}<p style="text-align:center">Décision de fin d'année — Année scolaire ${esc(db.years.find(y=>y.id==e.yearId).name)}</p><p><b>${esc(s.nom+' '+s.prenom)}</b> — Matricule : ${esc(s.matricule)} — Classe : ${esc(c.name)}</p>
+<table><tr><th>Matière</th><th>Coef.</th><th>T1</th><th>T2</th><th>T3</th><th>T4</th><th>Moy. annuelle</th><th>Total</th></tr>${k.ss.map((m,i)=>`<tr><td>${esc(m.name)}</td><td>${m.coef}</td>${[1,2,3,4].map(t=>`<td>${note(e.id,m.id,t)??'—'}</td>`).join('')}<td>${k.res[i]===null?'—':r2(k.res[i])}</td><td>${r2(sn(e,m))}</td></tr>`).join('')}
+<tr><th colspan="2">Moyenne trimestrielle /10</th>${k.tm.map(x=>`<th>${x===null?'—':r2(x)}</th>`).join('')}<th colspan="2"></th></tr></table>
+<p>Total : <b>${r2(k.tot)} sur ${fm(k.max)}</b> — Moyenne annuelle : <b>${r2(k.moy)} / 10</b> — Décision : <b>${k.dec}</b>${k.dec=='Admis'?' — Classe suivante : '+(c.terminal?'fin de cursus':esc(nextName(e))):' — Reste en '+esc(c.name)}</p>
+${sig()}</div>`}
+function bulT(e,t){const s=stu(e.studentId),k=calc(e),c=db.classes.find(x=>x.id==e.classId);let tot=0;const mx=k.ss.reduce((a,m)=>a+m.max,0);
+const cm=ens(e.classId).map(x=>calc(x).tm[t-1]).filter(x=>x!==null),ca=cm.length?cm.reduce((a,b)=>a+b)/cm.length:null;
+const rows=k.ss.map(m=>{const n=note(e.id,m.id,t);if(n!==null)tot+=n;return `<tr><td>${esc(m.name)}</td><td>${m.coef}</td><td>${n===null?'—':n}</td></tr>`}).join('');
+return `<div class="pg">${hdr()}<p style="text-align:center">Bulletin du trimestre ${t} — Année scolaire ${esc(db.years.find(y=>y.id==e.yearId).name)}</p><p><b>${esc(s.nom+' '+s.prenom)}</b> — Matricule : ${esc(s.matricule)} — Classe : ${esc(c.name)}</p>
+<table><tr><th>Matière</th><th>Coef.</th><th>Note</th></tr>${rows}<tr><th colspan="2">Total</th><th>${fm(tot)} sur ${fm(mx)}</th></tr></table>
+<p>Moyenne du trimestre : <b>${k.tm[t-1]===null?'—':r2(k.tm[t-1])} / 10</b> — Moyenne de la classe : ${ca===null?'—':r2(ca)} / 10</p>
+${sig()}</div>`}
+const bf=e=>bulT(e,S.bt||1);
+const nextName=e=>{const c=db.classes.find(x=>x.id==e.classId),n=db.classes.find(x=>x.yearId==c.yearId&&x.order==c.order+1);return n?n.name:'(classe supérieure non définie)'};
+V.bulletin=()=>`<div class="card"><h3>Bulletins</h3><div class="row">${cSel()}<select onchange="S.bt=Number(this.value);R()">${[1,2,3,4].map(t=>`<option value="${t}" ${t==S.bt?'selected':''}>Trimestre ${t}</option>`).join('')}</select><button onclick="pr(ens(S.c).map(bf).join(''),'portrait')">Imprimer toute la classe</button></div><table><tr><th>Élève</th><th>Moyenne</th><th>Décision</th><th></th></tr>${ens(S.c).map(e=>{const k=calc(e);return `<tr><td>${esc(stu(e.studentId).nom+' '+stu(e.studentId).prenom)}</td><td>${r2(k.moy)}</td><td class="${k.dec=='Admis'?'ad':'ma'}">${k.dec}</td><td><button class="s" onclick="pr(bf(db.enr.find(x=>x.id=='${e.id}')),'portrait')">Imprimer le bulletin</button></td></tr>`}).join('')}</table></div>`;
+function pr(h,o,wrap){$('#pr').innerHTML=wrap?hdr()+`<h3 style="text-align:center;margin:6px 0">Décision de fin d'année — Année scolaire ${esc(yr().name)} — Classe ${esc(cname(S.c))}</h3>`+h+sig():h;$('#pg').textContent=`@page{size:A4 ${o};margin:12mm}`;window.print()}
+const dest=e=>{const k=calc(e),c=db.classes.find(x=>x.id==e.classId);if(k.dec=='Maintenu')return{t:c.name,n:db.classes.find(x=>x.id==e.classId).order,keep:1};if(c.terminal)return{t:'Sortant',out:1};const n=db.classes.find(x=>x.yearId==c.yearId&&x.order==c.order+1);return{t:n?n.name:'Classe supérieure manquante',bad:!n,n:c.order+1}};
+V.cloture=()=>{if(ro())return '<div class="card"><p>Cette année est déjà archivée. Sélectionnez l\'année active pour la clôturer.</p></div>';
+const es=db.enr.filter(e=>e.yearId==S.y);let miss=0;es.forEach(e=>subs(e.classId).forEach(s=>[1,2,3,4].forEach(t=>{if(note(e.id,s.id,t)===null)miss++})));
+const [a,b]=yr().name.split('-'),ny=(Number(b)&&Number(a))?`${Number(a)+1}-${Number(b)+1}`:'';
+return `<div class="card"><h3>Clôturer l'année et passer à la suivante</h3>${miss?`<p class="ma" style="padding:6px">${miss} note(s) manquante(s) : elles ne sont pas comptées dans les moyennes.</p>`:''}
+<div class="row"><label>Nouvelle année : <input id="ny" value="${ny}"></label><button onclick="closeY()">Clôturer et passer</button></div>
+<table><tr><th>Élève</th><th>Classe actuelle</th><th>Moyenne</th><th>Décision</th><th>Destination</th></tr>${es.map(e=>{const k=calc(e),d=dest(e);return `<tr><td>${esc(stu(e.studentId).nom+' '+stu(e.studentId).prenom)}</td><td>${esc(cname(e.classId))}</td><td>${r2(k.moy)}</td><td class="${k.dec=='Admis'?'ad':'ma'}">${k.dec}</td><td ${d.bad?'class="ma"':''}>${esc(d.t)}</td></tr>`}).join('')}</table>
+<p class="mu">Admis → classe supérieure ; Maintenu → même classe ; Admis en classe terminale → Sortant. L'année terminée est archivée (lecture seule).</p></div>`};
+function closeY(){const nm=$('#ny').value.trim(),old=S.y;if(!nm)return alert("Indiquez l'année suivante.");if(db.years.some(y=>y.name==nm))return alert('Cette année existe déjà.');
+const es=db.enr.filter(e=>e.yearId==old);if(es.some(e=>dest(e).bad)&&!confirm('Certaines classes supérieures sont manquantes : ces élèves ne seront pas réinscrits. Continuer ?'))return;
+if(!confirm(`Clôturer ${yr().name} et ouvrir ${nm} ? Cette action archive l'année en cours.`))return;
+const snap=JSON.stringify(db);try{const nid=uid();db.years.push({id:nid,name:nm,status:'active'});const map={};
+db.classes.filter(c=>c.yearId==old).forEach(c=>{const n={...c,id:uid(),yearId:nid};map[c.id]=n;db.classes.push(n);db.subjects.filter(s=>s.classId==c.id).forEach(s=>db.subjects.push({...s,id:uid(),classId:n.id}))});
+let A=0,M=0,O=0;es.forEach(e=>{const k=calc(e),c=db.classes.find(x=>x.id==e.classId),d=dest(e);e.moy=k.moy;e.decision=d.out?'Sortant':k.dec;
+if(d.out){O++;return}if(k.dec=='Admis')A++;else M++;const t=d.keep?map[c.id]:db.classes.find(x=>x.yearId==nid&&x.order==c.order+1);if(t)db.enr.push({id:uid(),studentId:e.studentId,classId:t.id,yearId:nid,decision:''})});
+yr().status='archived';db.years.find(y=>y.id==nid).status='active';save();S.y=nid;alert(`Année clôturée : ${A} admis, ${M} maintenus, ${O} sortants.`);S.v='classes'}catch(x){db=JSON.parse(snap);alert('Erreur : aucune modification effectuée.')}R()}
+const TABS=[['annees','Années'],['classes','Classes'],['matieres','Matières'],['eleves','Élèves'],['notes','Notes'],['decision','Décision'],['bulletin','Bulletins'],['cloture','Clôture'],['users','Utilisateurs'],['etab','Établissement']];
+function R(){if(!db.years.length&&ME.role=='admin')S.v='annees';$('#sn').innerHTML=esc(db.school)+' <small>— '+esc(ME.name)+' ('+(ME.role=='admin'?'administrateur':'enseignant')+') <a style="cursor:pointer;text-decoration:underline" onclick="logout()">Déconnexion</a></small>';$('#ys').innerHTML=opts(db.years,S.y,y=>y.name+(y.status=='active'?' (active)':' (archivée)'));
+$('#nv').innerHTML=TABS.filter(t=>ME.role=='admin'||!['annees','cloture','users','etab'].includes(t[0])).map(([k,l])=>`<a class="${S.v==k?'on':''}" onclick="S.v='${k}';R()">${l}</a>`).join('');
+const f=document.activeElement&&document.activeElement.id=='q';$('#app').innerHTML=V[S.v]();if(f){const q=$('#q');q.focus();q.setSelectionRange(99,99)}}
+// ---- API (remplace les anciennes fonctions locales : les dernières déclarations l'emportent)
+const api=(m,u,b)=>fetch(u,{method:m,headers:{'Content-Type':'application/json'},body:b?JSON.stringify(b):undefined}).then(async r=>{const j=r.status==204?{}:await r.json().catch(()=>({}));if(r.status==401){location.replace('/login.html');throw 0}if(!r.ok){alert(j.error||'Erreur '+r.status);throw new Error(j.error)}return j});
+async function load(){const j=await api('GET','/api/bootstrap');db=j;ME=j.me;if(!db.years.find(y=>y.id==S.y))S.y=(act()||db.years[0]||{}).id||'';R()}
+const call=(m,u,b)=>api(m,u,b).then(load).catch(()=>load().catch(()=>{}));
+const EP={classes:'classes',subjects:'subjects',students:'students',enr:'enrollments'};
+function U(t,id,f,v){call('PATCH',`/api/${EP[t]}/${id}`,{[f]:['coef','max','order'].includes(f)?Number(v)||0:v})}
+function addY(){const n=$('#na').value.trim();if(!n)return alert("Saisissez le nom de l'année.");call('POST','/api/years',{name:n})}
+function addC(){const n=$('#cn').value.trim();if(!n)return alert('Nom requis.');call('POST','/api/classes',{yearId:S.y,name:n,order:Number($('#co').value)||cls().length+1,terminal:$('#ct').checked})}
+function delC(id){if(confirm('Supprimer cette classe ?'))call('DELETE','/api/classes/'+id)}
+function addS(){call('POST','/api/subjects',{classId:S.c,name:'Nouvelle matière',coef:1,max:10})}
+function delS(id){if(confirm('Supprimer la matière et ses notes ?'))call('DELETE','/api/subjects/'+id)}
+function cpS(){const f=$('#cp').value;if(f)call('POST',`/api/classes/${S.c}/copy-subjects`,{from:f})}
+function addE(){const n=$('#en').value.trim(),c=$('#ek').value;if(!n||!c)return alert('Nom et classe requis.');call('POST','/api/enrollments',{classId:c,matricule:$('#em').value,nom:n.toUpperCase(),prenom:$('#ep').value,sexe:$('#es').value,naissance:$('#ed').value,parent:$('#et').value,contact:$('#ec').value})}
+function setN(e,s,el){const m=db.subjects.find(x=>x.id==s).max,v=el.value,k=e+'|'+s+'|'+S.t;if(v!==''&&(Number(v)<0||Number(v)>m)){alert(`La note doit être comprise entre 0 et ${m}.`);el.value=db.notes[k]??'';return}
+api('PUT','/api/notes',{enrollmentId:e,subjectId:s,term:Number(S.t),value:v===''?null:Number(v)}).then(()=>{if(v==='')delete db.notes[k];else db.notes[k]=Number(v)}).catch(()=>{el.value=db.notes[k]??''})}
+function closeY(){const nm=$('#ny').value.trim(),old=S.y;if(!nm)return alert("Indiquez l'année suivante.");const es=db.enr.filter(e=>e.yearId==old);
+if(es.some(e=>dest(e).bad)&&!confirm('Certaines classes supérieures sont manquantes : ces élèves ne seront pas réinscrits. Continuer ?'))return;
+if(!confirm(`Clôturer ${yr().name} et ouvrir ${nm} ? Cette action archive l'année en cours.`))return;
+api('POST',`/api/years/${old}/close`,{name:nm}).then(async r=>{await load();S.y=r.newYearId;S.v='classes';R();alert(`Année clôturée : ${r.admis} admis, ${r.maintenus} maintenus, ${r.sortants} sortants.`)}).catch(()=>{})}
+function logout(){api('POST','/api/logout').finally(()=>location.replace('/login.html'))}
+function addU(){call('POST','/api/users',{username:$('#un').value.trim(),name:$('#uf').value.trim(),password:$('#up').value,role:$('#ur').value})}
+function pw(id){const p=prompt('Nouveau mot de passe (8 caractères minimum) :');if(p)call('PATCH','/api/users/'+id,{password:p})}
+V.users=()=>`<div class="card"><h3>Utilisateurs</h3><div class="row"><input id="un" placeholder="Identifiant"><input id="uf" placeholder="Nom complet"><input id="up" type="password" placeholder="Mot de passe (8 car. min.)"><select id="ur"><option value="enseignant">Enseignant</option><option value="admin">Administrateur</option></select><button onclick="addU()">Créer le compte</button></div>
+<p class="mu">Enseignant : consulte tout et saisit les notes de l'année active. Administrateur : tous les droits.</p><div class="w"><table><tr><th>Identifiant</th><th>Nom</th><th>Rôle</th><th></th></tr>${(db.users||[]).map(u=>`<tr><td>${esc(u.username)}</td><td>${esc(u.name)}</td><td><select onchange="call('PATCH','/api/users/${u.id}',{role:this.value})"><option value="admin" ${u.role=='admin'?'selected':''}>Administrateur</option><option value="enseignant" ${u.role!='admin'?'selected':''}>Enseignant</option></select></td><td><button class="s" onclick="pw('${u.id}')">Changer le mot de passe</button> <button class="d" onclick="if(confirm('Supprimer ce compte ?'))call('DELETE','/api/users/${u.id}')">Supprimer</button></td></tr>`).join('')}</table></div></div>`;
+
+// ---- en-tête personnalisé, logo, signature de la direction
+const cfg=()=>db.cfg||{};
+const fm=x=>Number.isInteger(x)?String(x):r2(x);
+const hdr=()=>{const c=cfg(),l=[c.address,c.phone&&'Tél. : '+c.phone,c.email].filter(Boolean).map(esc).join(' — ');
+return `<div style="display:flex;align-items:center;gap:14px;border-bottom:2px solid #000;padding-bottom:8px;margin-bottom:12px">${c.logo?`<img src="${c.logo}" style="max-height:80px;max-width:110px">`:''}<div style="flex:1;text-align:center"><div style="font:700 20px Georgia,serif">${esc(db.school)}</div>${c.header?`<div>${esc(c.header)}</div>`:''}${l?`<div style="font-size:12px">${l}</div>`:''}</div>${c.logo?'<div style="width:110px"></div>':''}</div>`};
+const sig=()=>`<div style="margin-top:36px;display:flex;justify-content:space-between;align-items:flex-start"><span>Fait le ${new Date().toLocaleDateString('fr-FR')}</span><span style="text-align:center;min-width:200px"><b>La Direction</b>${cfg().director?`<br>${esc(cfg().director)}`:''}<br><br><br>______________________</span></div>`;
+const missN=c=>ens(c).reduce((a,e)=>a+subs(c).reduce((b,s)=>b+[1,2,3,4].filter(t=>note(e.id,s.id,t)===null).length,0),0);
+const setCfg=(k,v)=>call('PUT','/api/settings',{[k]:v});
+function upLogo(i){const f=i.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,400/im.width,200/im.height),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);
+const x=c.getContext('2d');x.drawImage(im,0,0,c.width,c.height);let d=c.toDataURL('image/png');if(d.length>500000){x.globalCompositeOperation='destination-over';x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);d=c.toDataURL('image/jpeg',.85)}
+if(d.length>600000)return alert('Image trop lourde : choisissez un logo plus simple.');setCfg('logo',d)};im.onerror=()=>alert('Image illisible.');im.src=r.result};r.readAsDataURL(f)}
+V.etab=()=>{const c=cfg(),f=(k,l)=>`<label class="mu">${l}<br><input style="width:100%" value="${esc(k=='school'?db.school:c[k])}" onchange="setCfg('${k}',this.value)"></label>`;
+return `<div class="card"><h3>Établissement et en-tête d'impression</h3><div style="display:grid;gap:10px;max-width:560px">${f('school',"Nom de l'école")}${f('header',"Ligne d'en-tête (ministère, devise…)")}${f('address','Adresse')}${f('phone','Téléphone')}${f('email','Courriel')}${f('director','Nom du directeur / de la directrice (affiché sous « La Direction », facultatif)')}
+<div><span class="mu">Logo</span>${c.logo?`<img src="${c.logo}" style="max-height:80px;display:block;margin:6px 0;background:#fff">`:'<p class="mu">Aucun logo.</p>'}<input type="file" accept="image/png,image/jpeg,image/webp" onchange="upLogo(this)"> ${c.logo?`<button class="d" onclick="setCfg('logo','')">Retirer le logo</button>`:''}</div></div></div>
+<div class="card"><h3>Aperçu de l'en-tête imprimé</h3><div style="background:#fff;color:#000;padding:12px">${hdr()}</div></div>`};
+
+// ---- saisie des notes : toutes les matières affichées d'un coup (classe + trimestre au choix)
+V.notes=()=>{const ss=subs(S.c),es=ens(S.c),sk='position:sticky;left:0;background:var(--sf);white-space:nowrap';
+return `<div class="card"><h3>Saisie des notes</h3><div class="row">${cSel()}<select onchange="S.t=this.value;R()">${[1,2,3,4].map(t=>`<option value="${t}" ${t==S.t?'selected':''}>Trimestre ${t}</option>`).join('')}</select></div>
+${ss.length&&es.length?`<div class="w"><table><thead><tr><th style="${sk}">Élève</th>${ss.map(s=>`<th>${esc(s.name)}<br><small>/${s.max} – coef ${s.coef}</small></th>`).join('')}</tr></thead><tbody>${es.map(e=>{const st=stu(e.studentId);return `<tr><td style="${sk}">${esc(st.nom+' '+st.prenom)}</td>${ss.map(s=>`<td><input ${arch()?'disabled':''} class="n" type="number" step="0.25" min="0" max="${s.max}" value="${note(e.id,s.id,S.t)??''}" onchange="setN('${e.id}','${s.id}',this)"></td>`).join('')}</tr>`}).join('')}</tbody></table></div><p class="mu">Chaque note est enregistrée dès que vous quittez la case. Une case vide n'est pas une note (≠ 0), mais compte pour 0 dans la décision de fin d'année.</p>`:'<p class="mu">Ajoutez d\'abord des matières et des élèves à cette classe.</p>'}</div>`};
+
+R();
+</script></body></html>
